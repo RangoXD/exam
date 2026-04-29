@@ -1,0 +1,21 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "remarques",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "propositionId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "propositions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "etudiantId", "order": "ASCENDING" },
+        { "fieldPath": "updatedAt", "order": "DESCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

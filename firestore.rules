@@ -1,0 +1,63 @@
+// firestore.rules
+// EA-12: [Backend] Firebase – Règles de sécurité Firestore
+// UPDATED: Ajout collection "etudiants" (mode Test → production-ready)
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Étudiants ───────────────────────────────────────────────────
+    // User Story "Étudier" : enregistrer et consulter les données
+    match /etudiants/{etudiantId} {
+      // Lecture : tout utilisateur authentifié peut consulter
+      allow read: if request.auth != null;
+
+      // Création : utilisateur authentifié
+      allow create: if request.auth != null;
+
+      // Mise à jour : uniquement le propriétaire du document
+      allow update: if request.auth != null &&
+        request.auth.uid == resource.data.uid;
+
+      // Suppression : uniquement le propriétaire du document
+      allow delete: if request.auth != null &&
+        request.auth.uid == resource.data.uid;
+    }
+
+    // ─── Utilisateurs ────────────────────────────────────────────────
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ─── Propositions ────────────────────────────────────────────────
+    match /propositions/{propositionId} {
+      allow read: if request.auth != null &&
+        (request.auth.uid == resource.data.etudiantId ||
+         request.auth.uid == resource.data.tuteurId);
+
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.etudiantId;
+
+      allow update: if request.auth != null &&
+        (request.auth.uid == resource.data.etudiantId ||
+         request.auth.uid == resource.data.tuteurId);
+
+      allow delete: if false;
+    }
+
+    // ─── Remarques ───────────────────────────────────────────────────
+    match /remarques/{remarqueId} {
+      allow read: if request.auth != null &&
+        request.auth.uid == resource.data.etudiantId;
+
+      allow create: if request.auth != null &&
+        request.auth.token.role == 'tuteur';
+
+      allow update: if request.auth != null &&
+        request.auth.uid == resource.data.etudiantId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lu']);
+
+      allow delete: if false;
+    }
+  }
+}
